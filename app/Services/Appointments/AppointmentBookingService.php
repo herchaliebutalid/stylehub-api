@@ -364,12 +364,14 @@ class AppointmentBookingService
                 |
                 */
 
-                $shopConflict =
-                    Appointment::query()
-                        ->where(
-                            'shop_id',
-                            $shop->id
-                        )
+                $staff = StaffBookingPolicy::requireEligible(
+                    (int) $shop->id, (int) $service->id,
+                    (int) ($data['staff_id'] ?? 0), true
+                );
+
+                $shopConflict = StaffBookingPolicy::conflictQuery(
+                    (int) $shop->id, (int) $staff->id
+                )
                         ->whereDate(
                             'appointment_date',
                             $startsAt->toDateString()
@@ -498,6 +500,9 @@ class AppointmentBookingService
 
                 $appointment->service_id =
                     $service->id;
+
+                $appointment->staff_id = $staff->id;
+                $appointment->staff_name_snapshot = $staff->name;
 
                 $appointment->ends_at =
                     $endsAt->format(

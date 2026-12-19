@@ -57,6 +57,8 @@ class StoreAppointmentRequest extends FormRequest
                 'min:1',
             ],
 
+            'staff_id' => ['required', 'integer', 'min:1'],
+
             'appointment_date' => [
                 'required',
                 'date_format:Y-m-d',

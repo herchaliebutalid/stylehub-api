@@ -260,6 +260,11 @@ class CustomerShopResource extends JsonResource
             |--------------------------------------------------------------------------
             */
 
+            'staff' => $this->whenLoaded(
+                'staff',
+                fn (): array => StaffResource::collection($this->staff)->resolve($request)
+            ),
+
             'services' =>
                 $this->when(
                     $this->relationLoaded(

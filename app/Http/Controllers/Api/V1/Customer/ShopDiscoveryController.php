@@ -364,6 +364,8 @@ class ShopDiscoveryController extends Controller
                     |--------------------------------------------------------------------------
                     */
 
+                    'staff.services',
+
                     'services' =>
                         function (
                             $query

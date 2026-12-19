@@ -37,6 +37,9 @@ class AppointmentResource extends JsonResource
             'status_label' =>
                 $this->status->label(),
 
+            'staff_id' => $this->staff_id,
+            'staff_name_snapshot' => $this->staff_name_snapshot,
+
             'service_snapshot' => [
                 'name' =>
                     $this->service_name,

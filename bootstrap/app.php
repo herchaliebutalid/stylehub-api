@@ -109,6 +109,10 @@ return Application::configure(
                         'routes/auth-password.php'
                     )
                 );
+
+            Route::middleware('api')
+                ->prefix('api')
+                ->group(base_path('routes/shop-owner-staff.php'));
         },
     )
 

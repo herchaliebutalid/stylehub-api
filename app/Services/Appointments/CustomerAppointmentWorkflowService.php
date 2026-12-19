@@ -318,12 +318,14 @@ class CustomerAppointmentWorkflowService
                  * The current appointment itself is excluded because the
                  * customer is asking to move that same appointment.
                  */
-                $shopConflict =
-                    Appointment::query()
-                        ->where(
-                            'shop_id',
-                            $shop->id
-                        )
+                StaffBookingPolicy::assertAssignedStaffAvailable(
+                    $appointment, false
+                );
+
+                $shopConflict = StaffBookingPolicy::conflictQuery(
+                    (int) $shop->id,
+                    $appointment->staff_id === null ? null : (int) $appointment->staff_id
+                )
                         ->whereKeyNot(
                             $appointment->id
                         )

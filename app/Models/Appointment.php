@@ -72,6 +72,12 @@ class Appointment extends Model
         );
     }
 
+    public function staff(): BelongsTo
+    {
+        return $this->belongsTo(ShopStaff::class, 'staff_id')
+            ->withTrashed();
+    }
+
     public function service(): BelongsTo
     {
         return $this->belongsTo(

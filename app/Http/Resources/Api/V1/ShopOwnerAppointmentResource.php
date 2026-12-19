@@ -54,6 +54,9 @@ class ShopOwnerAppointmentResource extends JsonResource
                     ]
                 ),
 
+            'staff_id' => $this->staff_id,
+            'staff_name_snapshot' => $this->staff_name_snapshot,
+
             'service_snapshot' => [
                 'name' =>
                     $this->service_name,

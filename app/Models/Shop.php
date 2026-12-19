@@ -112,6 +112,12 @@ class Shop extends Model
         );
     }
 
+    public function staff(): HasMany
+    {
+        return $this->hasMany(ShopStaff::class, 'shop_id')
+            ->orderBy('name');
+    }
+
     public function services(): HasMany
     {
         return $this->hasMany(

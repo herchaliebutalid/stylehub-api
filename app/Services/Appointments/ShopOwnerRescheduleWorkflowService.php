@@ -322,12 +322,14 @@ class ShopOwnerRescheduleWorkflowService
                 |--------------------------------------------------------------------------
                 */
 
-                $shopConflict =
-                    Appointment::query()
-                        ->where(
-                            'shop_id',
-                            $lockedShop->id
-                        )
+                StaffBookingPolicy::assertAssignedStaffAvailable(
+                    $appointment, true
+                );
+
+                $shopConflict = StaffBookingPolicy::conflictQuery(
+                    (int) $lockedShop->id,
+                    $appointment->staff_id === null ? null : (int) $appointment->staff_id
+                )
                         ->where(
                             'id',
                             '!=',

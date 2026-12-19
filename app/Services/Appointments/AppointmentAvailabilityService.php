@@ -36,6 +36,10 @@ class AppointmentAvailabilityService
             $serviceId
         );
 
+        $eligibleStaffIds = StaffBookingPolicy::eligibleIds(
+            (int) $shop->id, (int) $service->id
+        );
+
         $timezone = $this->timezone();
 
         $now = CarbonImmutable::now(
@@ -165,6 +169,7 @@ class AppointmentAvailabilityService
                             $dateKey,
                             collect()
                         ),
+                    eligibleStaffIds: $eligibleStaffIds,
                     customerAppointments:
                         $customerAppointmentsByDate->get(
                             $dateKey,
@@ -265,6 +270,10 @@ class AppointmentAvailabilityService
         ] = $this->resolveBookableContext(
             $shopId,
             $serviceId
+        );
+
+        $eligibleStaffIds = StaffBookingPolicy::eligibleIds(
+            (int) $shop->id, (int) $service->id
         );
 
         $timezone =
@@ -389,6 +398,7 @@ class AppointmentAvailabilityService
                 shopAppointments:
                     $shopAppointments,
 
+                eligibleStaffIds: $eligibleStaffIds,
                 customerAppointments:
                     $customerAppointments,
             );
@@ -706,7 +716,8 @@ class AppointmentAvailabilityService
         ?ShopSchedule $schedule,
         Collection $breakPeriods,
         Collection $shopAppointments,
-        Collection $customerAppointments
+        Collection $customerAppointments,
+        array $eligibleStaffIds
     ): array {
         $base = [
             'date' =>
@@ -816,6 +827,7 @@ class AppointmentAvailabilityService
                 shopAppointments:
                     $shopAppointments,
 
+                eligibleStaffIds: $eligibleStaffIds,
                 customerAppointments:
                     $customerAppointments,
             );
@@ -862,7 +874,8 @@ class AppointmentAvailabilityService
         CarbonImmutable $now,
         Collection $breakPeriods,
         Collection $shopAppointments,
-        Collection $customerAppointments
+        Collection $customerAppointments,
+        array $eligibleStaffIds
     ): array {
         $durationMinutes =
             (int) $service->duration_minutes;
@@ -957,13 +970,12 @@ class AppointmentAvailabilityService
             |--------------------------------------------------------------------------
             */
 
-            if (
-                $this->overlapsAnyTimeRange(
-                    $shopAppointments,
-                    $candidateStart,
-                    $candidateEnd
-                )
-            ) {
+            $availableStaffIds = StaffBookingPolicy::availableIds(
+                $eligibleStaffIds, $shopAppointments,
+                $candidateStart, $candidateEnd
+            );
+
+            if ($availableStaffIds === []) {
                 continue;
             }
 
@@ -984,6 +996,7 @@ class AppointmentAvailabilityService
             }
 
             $slots[] = [
+                'available_staff_ids' => $availableStaffIds,
                 'starts_at' =>
                     $candidateStart->format(
                         'H:i'
@@ -1027,6 +1040,7 @@ class AppointmentAvailabilityService
                     'appointment_date',
                     'starts_at',
                     'ends_at',
+                    'staff_id',
                 ])
                 ->whereDate(
                     'appointment_date',
@@ -1077,6 +1091,7 @@ class AppointmentAvailabilityService
                     'appointment_date',
                     'starts_at',
                     'ends_at',
+                    'staff_id',
                 ])
                 ->whereBetween(
                     'appointment_date',
